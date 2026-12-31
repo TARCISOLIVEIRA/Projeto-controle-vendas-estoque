@@ -10,17 +10,149 @@ import javax.swing.table.DefaultTableModel;
 import model.Clientes;
 import utilitario.Utilitarios;
 import java.sql.Connection;
-import java.io.InputStream;
+import model.CpfService;
 
+import model.EmailService;
+import java.io.InputStream;
+import javax.swing.JTextField;
 import net.sf.jasperreports.engine.JasperFillManager;
 import net.sf.jasperreports.engine.JasperPrint;
 import net.sf.jasperreports.view.JasperViewer;
+import javax.swing.JFormattedTextField;
 
 
 // aqui Jdialog
 public class FormularioCliente extends javax.swing.JFrame {
+    
+    private void consultarCep() {
+
+    String cep = txtCep.getText().replace("-", "").trim();
+
+    if (cep.length() != 8) {
+        JOptionPane.showMessageDialog(null,
+                "Digite um CEP válido!");
+        return;
+    }
+
+}
+    
+    
+    //aqui
+    
+    
+    private void atualizarTabela(List<Clientes> lista) {
+
+    DefaultTableModel dados = (DefaultTableModel) tabela.getModel();
+
+    dados.setNumRows(0);
+
+    for (Clientes c : lista) {
+
+        dados.addRow(new Object[]{
+            c.getId(), 
+            c.getNome(), 
+            c.getRg(), 
+            c.getCpf(), 
+            c.getEmail(),
+            c.getTelefone(), 
+            c.getCelular(), 
+            c.getCep(), 
+            c.getEndereco(),
+            c.getNumero(), 
+            c.getComplemento(), 
+            c.getBairro(), 
+            c.getCidade(),
+            c.getEstado()
+        });
+    }
+    System.out.println("Linhas na tabela ... "+ dados.getRowCount());
+}
+    
+    // pesquisar
+    
+    private void atualizarTabela(String nome) {
+
+    ClientesDAO dao = new ClientesDAO();
+
+    List<Clientes> lista = dao.Filtrar(nome);
+
+    DefaultTableModel dados =
+            (DefaultTableModel) tabela.getModel();
+
+    dados.setNumRows(0);
+
+    for (Clientes c : lista) {
+
+        dados.addRow(new Object[]{
+            c.getId(),
+            c.getNome(),
+            c.getRg(),
+            c.getCpf(),
+            c.getEmail(),
+            c.getTelefone(),
+            c.getCelular(),
+            c.getCep(),
+            c.getEndereco(),
+            c.getNumero(),
+            c.getComplemento(),
+            c.getBairro(),
+            c.getCidade(),
+            c.getEstado()
+        });
+    }
+}
+    
+    
+    
+    
+      //  retire esse se DE ERRRRRROOOOOOOOO
+    
+     private void capitalizarNomeCompleto(JTextField campo) {
+
+    // Verifica se o campo está vazio
+    if (campo == null || campo.getText() == null
+            || campo.getText().trim().isEmpty()) {
+        return;
+    }
+
+    String texto = campo.getText().trim().toLowerCase();
+
+    String[] palavras = texto.split("\\s+");
+    StringBuilder nomeFormatado = new StringBuilder();
+
+    for (String palavra : palavras) {
+
+        if (palavra.equals("de") || palavra.equals("da")
+                || palavra.equals("do") || palavra.equals("dos")
+                || palavra.equals("das")
+                || palavra.equals("e")) {
+
+            nomeFormatado.append(palavra);
+
+        } else {
+
+            nomeFormatado.append(
+                palavra.substring(0, 1).toUpperCase()
+                + palavra.substring(1)
+            );
+        }
+
+        nomeFormatado.append(" ");
+    }
+
+    campo.setText(nomeFormatado.toString().trim());
+}
       
-      public void listar(){
+       
+  // encerrrrrrrr aqui.
+
+    private void deixarEmailMinusculo(JTextField campo) {
+    campo.setText(campo.getText().trim().toLowerCase());
+    }
+    
+    // aqui tambem.
+      
+       public void listar(){
        ClientesDAO dao = new ClientesDAO();
        List<Clientes> lista = dao.Listar();
         
@@ -47,17 +179,23 @@ public class FormularioCliente extends javax.swing.JFrame {
        }
        
    }
+       
+       
+      
                  
    
     // retirei (java.awt.Frame parent, boolean modal)  eambaixo : super(parent, modal);
       
-      private boolean clienteSalvo = false;
+   private boolean clienteSalvo = false;
     public FormularioCliente() {
         
         initComponents();
       
-        
+        txtCpf.setFocusLostBehavior(JFormattedTextField.PERSIST);
     }
+    
+    
+    
   /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -96,9 +234,13 @@ public class FormularioCliente extends javax.swing.JFrame {
         cbfEstado = new javax.swing.JComboBox<>();
         jLabel27 = new javax.swing.JLabel();
         txtRg = new javax.swing.JTextField();
-        jLabel28 = new javax.swing.JLabel();
         txtCpf = new javax.swing.JFormattedTextField();
         jLabel1 = new javax.swing.JLabel();
+        jLabel29 = new javax.swing.JLabel();
+        ChkExigirCpf = new javax.swing.JCheckBox();
+        ChkExigirRg = new javax.swing.JCheckBox();
+        ChkExigirEmail = new javax.swing.JCheckBox();
+        jButton1 = new javax.swing.JButton();
         jPanel3 = new javax.swing.JPanel();
         jLabel10 = new javax.swing.JLabel();
         txtPesquisarNome = new javax.swing.JTextField();
@@ -138,10 +280,17 @@ public class FormularioCliente extends javax.swing.JFrame {
         jPanel2.add(txtCodigo);
         txtCodigo.setBounds(50, -1, 70, 30);
 
-        jLabel18.setText("Nome");
+        jLabel18.setText("Nome:");
         jPanel2.add(jLabel18);
         jLabel18.setBounds(10, 50, 40, 15);
 
+        txtNome.setFont(new java.awt.Font("Dialog", 1, 12)); // NOI18N
+        txtNome.setNextFocusableComponent(txtCpf);
+        txtNome.addFocusListener(new java.awt.event.FocusAdapter() {
+            public void focusLost(java.awt.event.FocusEvent evt) {
+                txtNomeFocusLost(evt);
+            }
+        });
         txtNome.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 txtNomeActionPerformed(evt);
@@ -153,9 +302,9 @@ public class FormularioCliente extends javax.swing.JFrame {
             }
         });
         jPanel2.add(txtNome);
-        txtNome.setBounds(56, 40, 200, 30);
+        txtNome.setBounds(46, 40, 350, 30);
 
-        btnPesquisar.setFont(new java.awt.Font("Dialog", 1, 11)); // NOI18N
+        btnPesquisar.setFont(new java.awt.Font("Dialog", 1, 12)); // NOI18N
         btnPesquisar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagem/imgs/pesquisar1.png"))); // NOI18N
         btnPesquisar.setText("Pesquisar");
         btnPesquisar.addActionListener(new java.awt.event.ActionListener() {
@@ -164,99 +313,146 @@ public class FormularioCliente extends javax.swing.JFrame {
             }
         });
         jPanel2.add(btnPesquisar);
-        btnPesquisar.setBounds(270, 20, 180, 50);
+        btnPesquisar.setBounds(430, 210, 130, 60);
 
-        jLabel19.setText("email");
+        jLabel19.setText("email:");
         jPanel2.add(jLabel19);
         jLabel19.setBounds(10, 80, 60, 15);
 
+        txtEmail.setNextFocusableComponent(ChkExigirEmail);
+        txtEmail.addFocusListener(new java.awt.event.FocusAdapter() {
+            public void focusLost(java.awt.event.FocusEvent evt) {
+                txtEmailFocusLost(evt);
+            }
+        });
         txtEmail.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 txtEmailActionPerformed(evt);
             }
         });
         jPanel2.add(txtEmail);
-        txtEmail.setBounds(56, 80, 210, 30);
+        txtEmail.setBounds(46, 80, 220, 30);
 
-        jLabel20.setText("Celular");
+        jLabel20.setText("Celular:");
         jPanel2.add(jLabel20);
-        jLabel20.setBounds(280, 80, 80, 20);
+        jLabel20.setBounds(520, 80, 50, 30);
 
         try {
             txtCelular.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(new javax.swing.text.MaskFormatter("(##)####-####")));
         } catch (java.text.ParseException ex) {
             ex.printStackTrace();
         }
+        txtCelular.setNextFocusableComponent(txtTelefone);
+        txtCelular.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                txtCelularMouseClicked(evt);
+            }
+        });
         txtCelular.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 txtCelularActionPerformed(evt);
             }
         });
         jPanel2.add(txtCelular);
-        txtCelular.setBounds(353, 80, 110, 30);
+        txtCelular.setBounds(580, 80, 130, 30);
 
-        jLabel21.setText("Telefone");
+        jLabel21.setText("Telefone:");
         jPanel2.add(jLabel21);
-        jLabel21.setBounds(480, 90, 42, 15);
+        jLabel21.setBounds(10, 140, 60, 15);
 
         try {
             txtTelefone.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(new javax.swing.text.MaskFormatter("(##)####-####")));
         } catch (java.text.ParseException ex) {
             ex.printStackTrace();
         }
+        txtTelefone.setNextFocusableComponent(txtCep);
+        txtTelefone.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                txtTelefoneMouseClicked(evt);
+            }
+        });
         txtTelefone.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 txtTelefoneActionPerformed(evt);
             }
         });
         jPanel2.add(txtTelefone);
-        txtTelefone.setBounds(530, 80, 170, 30);
+        txtTelefone.setBounds(70, 130, 110, 30);
 
-        jLabel22.setText("Cep");
+        jLabel22.setText("Cep:");
         jPanel2.add(jLabel22);
-        jLabel22.setBounds(10, 140, 50, 15);
+        jLabel22.setBounds(200, 140, 30, 15);
 
         try {
             txtCep.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(new javax.swing.text.MaskFormatter("#####-###")));
         } catch (java.text.ParseException ex) {
             ex.printStackTrace();
         }
+        txtCep.setNextFocusableComponent(txtEndereco);
+        txtCep.addFocusListener(new java.awt.event.FocusAdapter() {
+            public void focusLost(java.awt.event.FocusEvent evt) {
+                txtCepFocusLost(evt);
+            }
+        });
+        txtCep.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                txtCepMouseClicked(evt);
+            }
+        });
         txtCep.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 txtCepActionPerformed(evt);
             }
         });
+        txtCep.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                txtCepKeyReleased(evt);
+            }
+        });
         jPanel2.add(txtCep);
-        txtCep.setBounds(70, 130, 133, 30);
+        txtCep.setBounds(240, 130, 133, 30);
 
-        jLabel23.setText("Endereco ");
+        jLabel23.setText("Endereco :");
         jPanel2.add(jLabel23);
-        jLabel23.setBounds(210, 140, 90, 15);
+        jLabel23.setBounds(380, 140, 80, 15);
 
+        txtEndereco.setNextFocusableComponent(txtBairro);
+        txtEndereco.addFocusListener(new java.awt.event.FocusAdapter() {
+            public void focusLost(java.awt.event.FocusEvent evt) {
+                txtEnderecoFocusLost(evt);
+            }
+        });
         txtEndereco.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 txtEnderecoActionPerformed(evt);
             }
         });
         jPanel2.add(txtEndereco);
-        txtEndereco.setBounds(310, 130, 180, 30);
+        txtEndereco.setBounds(440, 130, 290, 30);
 
-        jLabel8.setText("nº");
+        jLabel8.setText("nº:");
         jPanel2.add(jLabel8);
-        jLabel8.setBounds(510, 140, 20, 15);
+        jLabel8.setBounds(10, 220, 20, 15);
 
+        txtNumero.setNextFocusableComponent(txtComplemento);
         txtNumero.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 txtNumeroActionPerformed(evt);
             }
         });
         jPanel2.add(txtNumero);
-        txtNumero.setBounds(580, 130, 70, 30);
+        txtNumero.setBounds(70, 210, 70, 30);
 
-        jLabel24.setText("Bairro");
+        jLabel24.setText("Bairro:");
         jPanel2.add(jLabel24);
-        jLabel24.setBounds(10, 180, 120, 20);
+        jLabel24.setBounds(10, 180, 50, 20);
 
+        txtBairro.setNextFocusableComponent(txtCidade);
+        txtBairro.addFocusListener(new java.awt.event.FocusAdapter() {
+            public void focusLost(java.awt.event.FocusEvent evt) {
+                txtBairroFocusLost(evt);
+            }
+        });
         txtBairro.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 txtBairroActionPerformed(evt);
@@ -265,71 +461,122 @@ public class FormularioCliente extends javax.swing.JFrame {
         jPanel2.add(txtBairro);
         txtBairro.setBounds(70, 170, 150, 30);
 
-        jLabel25.setText("Cidade");
+        jLabel25.setText("Cidade:");
         jPanel2.add(jLabel25);
-        jLabel25.setBounds(240, 180, 100, 15);
+        jLabel25.setBounds(250, 180, 50, 15);
 
+        txtCidade.setNextFocusableComponent(cbfEstado);
+        txtCidade.addFocusListener(new java.awt.event.FocusAdapter() {
+            public void focusLost(java.awt.event.FocusEvent evt) {
+                txtCidadeFocusLost(evt);
+            }
+        });
         txtCidade.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 txtCidadeActionPerformed(evt);
             }
         });
         jPanel2.add(txtCidade);
-        txtCidade.setBounds(300, 170, 120, 30);
+        txtCidade.setBounds(300, 170, 240, 30);
 
-        jLabel26.setText("Complemento ");
+        jLabel26.setText("Complemento: ");
         jPanel2.add(jLabel26);
-        jLabel26.setBounds(10, 220, 100, 15);
+        jLabel26.setBounds(170, 220, 70, 15);
 
+        txtComplemento.setNextFocusableComponent(txtRg);
         txtComplemento.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 txtComplementoActionPerformed(evt);
             }
         });
         jPanel2.add(txtComplemento);
-        txtComplemento.setBounds(90, 210, 50, 30);
+        txtComplemento.setBounds(250, 210, 70, 30);
 
         cbfEstado.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "PE", "SP", "RJ", "MA", "AC", "AL", "BA", "MA", "SE", "RN", "CE", "AM", "RO", "PI", "PB", "MG", "MS", "RR", "TO", "PA" }));
+        cbfEstado.setNextFocusableComponent(txtNumero);
         cbfEstado.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 cbfEstadoActionPerformed(evt);
             }
         });
         jPanel2.add(cbfEstado);
-        cbfEstado.setBounds(570, 180, 80, 24);
+        cbfEstado.setBounds(630, 180, 80, 24);
 
         jLabel27.setText("RG:");
         jPanel2.add(jLabel27);
-        jLabel27.setBounds(250, 255, 50, 20);
+        jLabel27.setBounds(10, 260, 50, 20);
 
+        txtRg.setNextFocusableComponent(ChkExigirRg);
         txtRg.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 txtRgActionPerformed(evt);
             }
         });
         jPanel2.add(txtRg);
-        txtRg.setBounds(300, 250, 110, 30);
-
-        jLabel28.setText("CPF");
-        jPanel2.add(jLabel28);
-        jLabel28.setBounds(10, 250, 60, 15);
+        txtRg.setBounds(70, 250, 120, 30);
 
         try {
             txtCpf.setFormatterFactory(new javax.swing.text.DefaultFormatterFactory(new javax.swing.text.MaskFormatter("###.###.###-##")));
         } catch (java.text.ParseException ex) {
             ex.printStackTrace();
         }
+        txtCpf.setNextFocusableComponent(ChkExigirCpf);
+        txtCpf.addFocusListener(new java.awt.event.FocusAdapter() {
+            public void focusLost(java.awt.event.FocusEvent evt) {
+                txtCpfFocusLost(evt);
+            }
+        });
+        txtCpf.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                txtCpfMouseClicked(evt);
+            }
+        });
         txtCpf.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 txtCpfActionPerformed(evt);
             }
         });
         jPanel2.add(txtCpf);
-        txtCpf.setBounds(90, 250, 130, 30);
+        txtCpf.setBounds(460, 40, 160, 30);
 
         jLabel1.setText("Estado:");
         jPanel2.add(jLabel1);
-        jLabel1.setBounds(480, 180, 70, 20);
+        jLabel1.setBounds(580, 180, 50, 20);
+
+        jLabel29.setText("CPF:");
+        jPanel2.add(jLabel29);
+        jLabel29.setBounds(420, 50, 30, 15);
+
+        ChkExigirCpf.setText("Exigir CPF");
+        ChkExigirCpf.setNextFocusableComponent(txtEmail);
+        jPanel2.add(ChkExigirCpf);
+        ChkExigirCpf.setBounds(620, 40, 90, 30);
+
+        ChkExigirRg.setText("Exigir RG");
+        ChkExigirRg.setNextFocusableComponent(btnSalvar);
+        ChkExigirRg.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                ChkExigirRgActionPerformed(evt);
+            }
+        });
+        jPanel2.add(ChkExigirRg);
+        ChkExigirRg.setBounds(190, 250, 90, 30);
+
+        ChkExigirEmail.setText("Exigir Email");
+        ChkExigirEmail.setNextFocusableComponent(txtCelular);
+        jPanel2.add(ChkExigirEmail);
+        ChkExigirEmail.setBounds(270, 80, 100, 23);
+
+        jButton1.setFont(new java.awt.Font("Dialog", 1, 12)); // NOI18N
+        jButton1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagem/imgs/buscar.png"))); // NOI18N
+        jButton1.setText(" Ordem");
+        jButton1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton1ActionPerformed(evt);
+            }
+        });
+        jPanel2.add(jButton1);
+        jButton1.setBounds(570, 210, 140, 60);
 
         painel_guias.addTab("Dados Pessoais", jPanel2);
 
@@ -377,6 +624,7 @@ public class FormularioCliente extends javax.swing.JFrame {
 
         painel_guias.addTab("consulta de Clientes", jPanel3);
 
+        btnNovo.setFont(new java.awt.Font("Dialog", 1, 11)); // NOI18N
         btnNovo.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagem/imgs/novo.png"))); // NOI18N
         btnNovo.setText("NOVO");
         btnNovo.addActionListener(new java.awt.event.ActionListener() {
@@ -385,6 +633,7 @@ public class FormularioCliente extends javax.swing.JFrame {
             }
         });
 
+        btnSalvar.setFont(new java.awt.Font("Dialog", 1, 11)); // NOI18N
         btnSalvar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagem/imgs/salvar.png"))); // NOI18N
         btnSalvar.setText("SALVAR");
         btnSalvar.addActionListener(new java.awt.event.ActionListener() {
@@ -393,6 +642,7 @@ public class FormularioCliente extends javax.swing.JFrame {
             }
         });
 
+        btnEditar.setFont(new java.awt.Font("Dialog", 1, 11)); // NOI18N
         btnEditar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagem/imgs/editar.png"))); // NOI18N
         btnEditar.setText("EDITAR");
         btnEditar.addActionListener(new java.awt.event.ActionListener() {
@@ -401,6 +651,7 @@ public class FormularioCliente extends javax.swing.JFrame {
             }
         });
 
+        btnExcluir.setFont(new java.awt.Font("Dialog", 1, 11)); // NOI18N
         btnExcluir.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagem/imgs/excluir.png"))); // NOI18N
         btnExcluir.setText("EXCLUIR");
         btnExcluir.addActionListener(new java.awt.event.ActionListener() {
@@ -409,6 +660,7 @@ public class FormularioCliente extends javax.swing.JFrame {
             }
         });
 
+        btnImprimir.setFont(new java.awt.Font("Dialog", 1, 11)); // NOI18N
         btnImprimir.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagem/imgs/printer.png"))); // NOI18N
         btnImprimir.setText("IMPRIMIR");
         btnImprimir.addActionListener(new java.awt.event.ActionListener() {
@@ -456,7 +708,7 @@ public class FormularioCliente extends javax.swing.JFrame {
                 .addComponent(btnExcluir, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(btnImprimir)
-                .addGap(0, 74, Short.MAX_VALUE))
+                .addGap(0, 65, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -480,69 +732,194 @@ public class FormularioCliente extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnSalvarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSalvarActionPerformed
-        // TODO add your handling code here:
         Clientes obj = new Clientes();
-        
-        
-        
-     if (txtNome.getText().trim().isEmpty()) {
+    
+    if (txtNome.getText().trim().isEmpty()) {
     JOptionPane.showMessageDialog(null, "Informe o nome.");
     txtNome.requestFocus();
     return;
 }
-
+    capitalizarNomeCompleto(txtNome);
+    
+    
+ 
+   if (txtBairro.getText().trim().isEmpty()) {
+    JOptionPane.showMessageDialog(null, "Informe o nome do bairro.");
+    txtNome.requestFocus();
+    return;
+   }
+        capitalizarNomeCompleto(txtBairro);
+ 
+ if (txtCidade.getText().trim().isEmpty()) {
+    JOptionPane.showMessageDialog(null, "Informe o nome do bairro.");
+    txtNome.requestFocus();
+    return;
+}
+        capitalizarNomeCompleto(txtCidade);    
+        
+        
+              
 if (txtEmail.getText().trim().isEmpty()) {
     JOptionPane.showMessageDialog(null, "Informe o e-mail.");
     txtEmail.requestFocus();
     return;
-}
-
+} 
+   deixarEmailMinusculo(txtEmail);
+        
+        
 if (txtNumero.getText().trim().isEmpty()) {
     JOptionPane.showMessageDialog(null, "Informe o número.");
     txtNumero.requestFocus();
     return;
 }
-        
-        obj.setNome(txtNome.getText());
-        obj.setRg(txtRg.getText());
-        obj.setCpf(txtCpf.getText());
-        obj.setEmail(txtEmail.getText());
-        obj.setTelefone(txtTelefone.getText());
-        obj.setCelular(txtCelular.getText());
-        obj.setCep(txtCep.getText());
-        obj.setEndereco(txtEndereco.getText());
-        try{
-            
-            
-        obj.setNumero(Integer.parseInt(txtNumero.getText()));   
-        }catch(NumberFormatException e){
-            JOptionPane.showMessageDialog(null, " O campo numero aceita apenas numero");
-            txtNumero.requestFocus();
-            return;
-        }
-        
-        obj.setComplemento(txtComplemento.getText());
-        obj.setBairro(txtBairro.getText());
-        obj.setCidade(txtCidade.getText());
-        obj.setEstado(cbfEstado.getSelectedItem().toString());
-        
-        ClientesDAO dao = new ClientesDAO();
-        
-        
-        boolean retorno = dao.Salvar(obj);
-        if(retorno){
-            JOptionPane.showMessageDialog(null,"Cliente salvo com sucesso");
-            clienteSalvo = true;
-            btnSalvar.setEnabled(false);
-            btnEditar.setEnabled(true);
-            btnExcluir.setEnabled(true);
-            
-        Utilitarios util = new Utilitarios();
-        util.LimpaTela(jPanel2);
-        
-        
-        }  
-        
+
+String email = txtEmail.getText().trim();
+
+// Verifica se o e-mail é obrigatório
+if (ChkExigirEmail.isSelected()) {
+
+    if (email.isEmpty()) {
+
+        JOptionPane.showMessageDialog(null,
+                "Informe o e-mail do cliente!");
+
+        txtEmail.requestFocus();
+        return;
+    }
+}
+
+// Se informou e-mail, verifica se é válido
+if (!email.isEmpty() && !EmailService.validarEmail(email)) {
+
+    JOptionPane.showMessageDialog(null,
+            "Informe um endereço de e-mail válido!");
+
+    txtEmail.requestFocus();
+    return;
+}
+
+
+
+
+// verificação do cpf   agora 
+
+
+// DAQUI 
+
+String cpf = txtCpf.getText().replaceAll("\\D", "");
+String rg = txtRg.getText().trim();
+
+ClientesDAO dao = new ClientesDAO();
+
+// VERIFICAR RG
+if (ChkExigirRg.isSelected()) {
+
+    if (rg.isEmpty()) {
+
+        JOptionPane.showMessageDialog(null,
+                "Informe o RG do cliente!");
+
+        txtRg.requestFocus();
+        return;
+    }
+}
+
+// VERIFICAR CPF
+if (ChkExigirCpf.isSelected()) {
+
+    if (cpf.isEmpty()) {
+
+        JOptionPane.showMessageDialog(null,
+                "Informe o CPF do cliente!");
+
+        txtCpf.requestFocus();
+        return;
+    }
+
+    if (!CpfService.validarCPF(cpf)) {
+
+        JOptionPane.showMessageDialog(null,
+                "CPF inválido!");
+
+        txtCpf.requestFocus();
+        return;
+    }
+}
+
+// VERIFICAR DUPLICIDADE
+// Somente quando o CPF estiver preenchido
+if (!cpf.isEmpty()) {
+
+    Clientes existente = dao.buscarPorCpf(cpf);
+
+    if (existente != null) {
+
+        JOptionPane.showMessageDialog(null,
+                "Este CPF já está cadastrado!");
+
+        txtCpf.requestFocus();
+        return;
+    }
+}
+
+
+
+
+
+
+// PREENCHER OBJETO
+obj.setNome(txtNome.getText());
+obj.setRg(rg);
+obj.setCpf(cpf);
+obj.setEmail(txtEmail.getText());
+obj.setTelefone(txtTelefone.getText());
+obj.setCelular(txtCelular.getText());
+obj.setCep(txtCep.getText());
+obj.setEndereco(txtEndereco.getText());
+
+try {
+
+    obj.setNumero(Integer.parseInt(txtNumero.getText()));
+
+} catch (NumberFormatException e) {
+
+    JOptionPane.showMessageDialog(null,
+            "O campo número aceita apenas números!");
+
+    txtNumero.requestFocus();
+    return;
+}
+
+obj.setComplemento(txtComplemento.getText());
+obj.setBairro(txtBairro.getText());
+obj.setCidade(txtCidade.getText());
+obj.setEstado(cbfEstado.getSelectedItem().toString());
+
+// SALVAR
+boolean retorno = dao.Salvar(obj);
+
+if (retorno) {
+
+    JOptionPane.showMessageDialog(null,
+            "Cliente salvo com sucesso!");
+
+    clienteSalvo = true;
+
+    btnSalvar.setEnabled(false);
+    btnEditar.setEnabled(true);
+    btnExcluir.setEnabled(true);
+
+    Utilitarios util = new Utilitarios();
+    util.LimpaTela(jPanel2);
+}
+
+
+
+
+
+
+
+
     }//GEN-LAST:event_btnSalvarActionPerformed
 
     private void txtComplementoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtComplementoActionPerformed
@@ -553,30 +930,34 @@ if (txtNumero.getText().trim().isEmpty()) {
     private void btnPesquisarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPesquisarActionPerformed
         // TODO add your handling code here:
         
-        String nome =  txtNome.getText();
-        Clientes obj = new Clientes();
-        ClientesDAO dao = new ClientesDAO();
+        painel_guias.setSelectedIndex(1);
+        txtPesquisarNome.setText("");
+        atualizarTabela("%");
         
-        obj = dao.BuscarCliente(nome);
-        if(obj.getNome()!= null){
-           txtCodigo.setText(String.valueOf(obj.getId()));
-           txtNome.setText(obj.getNome());
-           txtRg.setText(obj.getRg());
-           txtCpf.setText(obj.getCpf());
-           txtEmail.setText(obj.getEmail());
-           txtTelefone.setText(obj.getTelefone());
-           txtCelular.setText(obj.getCelular());
-           txtCep.setText(obj.getCep());
-           txtEndereco.setText(obj.getEndereco());
-           txtNumero.setText(String.valueOf(obj.getNumero()));
-           txtComplemento.setText(obj.getComplemento());
-           txtBairro.setText(obj.getBairro());
-           txtCidade.setText(obj.getCidade());
-           cbfEstado.setSelectedItem(obj.getEstado());
+      //  String nome =  txtNome.getText();
+      // Clientes obj = new Clientes();
+      //  ClientesDAO dao = new ClientesDAO();
+        
+      //  obj = dao.BuscarCliente(nome);
+      //  if(obj.getNome()!= null){
+         //  txtCodigo.setText(String.valueOf(obj.getId()));
+           //txtNome.setText(obj.getNome());
+          // txtRg.setText(obj.getRg());
+         //  txtCpf.setText(obj.getCpf());
+         //  txtEmail.setText(obj.getEmail());
+         //  txtTelefone.setText(obj.getTelefone());
+         //  txtCelular.setText(obj.getCelular());
+         //  txtCep.setText(obj.getCep());
+         //  txtEndereco.setText(obj.getEndereco());
+        //   txtNumero.setText(String.valueOf(obj.getNumero()));
+        //   txtComplemento.setText(obj.getComplemento());
+        //   txtBairro.setText(obj.getBairro());
+        //   txtCidade.setText(obj.getCidade());
+        //   cbfEstado.setSelectedItem(obj.getEstado());
            
-        }else {
-            JOptionPane.showMessageDialog(null, "Cliente nao encontrado");
-        }
+       // }else {
+       //     JOptionPane.showMessageDialog(null, "Cliente nao encontrado");
+       // }
         
     }//GEN-LAST:event_btnPesquisarActionPerformed
 
@@ -605,7 +986,13 @@ if (txtNumero.getText().trim().isEmpty()) {
 
     private void btnpesquisar1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnpesquisar1ActionPerformed
         // TODO add your handling code here:
-       String nome = "%"+txtPesquisarNome.getText()+"%";
+        
+        String nome = "%" + txtPesquisarNome.getText() + "%";
+        atualizarTabela(nome);
+        
+        
+        
+   /*   String nome = "%"+txtPesquisarNome.getText()+"%";
        ClientesDAO dao = new ClientesDAO();
        List<Clientes> lista = dao.Filtrar(nome);
         
@@ -629,7 +1016,7 @@ if (txtNumero.getText().trim().isEmpty()) {
            c.getEstado()
                
        });
-       }
+       }*/
     }//GEN-LAST:event_btnpesquisar1ActionPerformed
 
     private void txtPesquisarNomeKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtPesquisarNomeKeyReleased
@@ -940,6 +1327,189 @@ if (txtNumero.getText().trim().isEmpty()) {
         // TODO add your handling code here:
     }//GEN-LAST:event_txtRgActionPerformed
 
+    private void txtNomeFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtNomeFocusLost
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtNomeFocusLost
+
+    private void txtCepKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtCepKeyReleased
+        // TODO add your handling code here:
+        
+      
+        
+        
+    }//GEN-LAST:event_txtCepKeyReleased
+
+    private void txtEmailFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtEmailFocusLost
+        // TODO add your handling code here:
+        
+        deixarEmailMinusculo(txtEmail);
+        
+        
+    }//GEN-LAST:event_txtEmailFocusLost
+
+    private void txtEnderecoFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtEnderecoFocusLost
+        // TODO add your handling code here:
+        capitalizarNomeCompleto(txtEndereco);
+    }//GEN-LAST:event_txtEnderecoFocusLost
+
+    private void txtBairroFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtBairroFocusLost
+        // TODO add your handling code here:
+        capitalizarNomeCompleto(txtBairro);
+    }//GEN-LAST:event_txtBairroFocusLost
+
+    private void txtCepFocusLost(java.awt.event.FocusEvent evt) {                                 
+        // inicia a AQQIIIIII
+     String cep = txtCep.getText().replaceAll("\\D", "");
+
+    // Verifica se possui 8 números
+    if (cep.length() != 8) {
+        return;
+    }
+
+    try {
+
+        com.google.gson.JsonObject dados =
+                model.CepService.buscarCep(cep);
+
+        if (dados.has("erro")) {
+            JOptionPane.showMessageDialog(
+                    this, "CEP não encontrado!");
+            return;
+        }
+
+        txtEndereco.setText(dados.get("logradouro").getAsString());
+        txtBairro.setText(dados.get("bairro").getAsString());
+        txtCidade.setText(dados.get("localidade").getAsString());
+
+        cbfEstado.setSelectedItem(
+                dados.get("uf").getAsString());
+
+        txtNumero.requestFocusInWindow();
+
+    } catch (Exception e) {
+
+        JOptionPane.showMessageDialog(
+                this, "Erro ao consultar CEP: " + e.getMessage());
+    
+
+}                                    
+   
+        
+        
+        
+        
+        
+        
+        
+        
+    }                                
+
+    private void txtCidadeFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtCidadeFocusLost
+        // TODO add your handling code here:
+        capitalizarNomeCompleto(txtCidade);
+    }//GEN-LAST:event_txtCidadeFocusLost
+
+    private void txtCpfFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_txtCpfFocusLost
+        // TODO add your handling code here:
+        
+        // Só pesquisa se a opção estiver marcada
+if (ChkExigirCpf.isSelected()) {
+
+    String cpf = txtCpf.getText().replaceAll("\\D", "");
+
+    // Verifica se o CPF foi preenchido
+    if (cpf.isEmpty()) {
+        return;
+    }
+
+    // Verifica se possui 11 números
+    if (cpf.length() != 11) {
+
+        JOptionPane.showMessageDialog(null,
+                "Digite um CPF completo!");
+
+        txtCpf.requestFocus();
+        return;
+    }
+
+    // Pesquisa no banco de dados
+    ClientesDAO dao = new ClientesDAO();
+
+    Clientes existente = dao.buscarPorCpf(cpf);
+
+    if (existente != null) {
+
+        // Preenche os campos automaticamente
+        txtCodigo.setText(String.valueOf(existente.getId()));
+        txtNome.setText(existente.getNome());
+        txtRg.setText(existente.getRg());
+        txtEmail.setText(existente.getEmail());
+        txtTelefone.setText(existente.getTelefone());
+        txtCelular.setText(existente.getCelular());
+        txtCep.setText(existente.getCep());
+        txtEndereco.setText(existente.getEndereco());
+        txtBairro.setText(existente.getBairro());
+        txtCidade.setText(existente.getCidade());
+        txtNumero.setText(String.valueOf(existente.getNumero()));
+        txtComplemento.setText(existente.getComplemento());
+
+        cbfEstado.setSelectedItem(existente.getEstado());
+
+    } else {
+
+        JOptionPane.showMessageDialog(null,
+                "Cliente não cadastrado!");
+
+    }
+}
+        
+        
+        
+        
+        
+        
+        
+    }//GEN-LAST:event_txtCpfFocusLost
+
+    private void txtCpfMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_txtCpfMouseClicked
+        // TODO add your handling code here:
+        
+        txtCpf.setCaretPosition(0);
+    }//GEN-LAST:event_txtCpfMouseClicked
+
+    private void txtCelularMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_txtCelularMouseClicked
+        // TODO add your handling code here:
+        txtCelular.setCaretPosition(0);
+        
+    }//GEN-LAST:event_txtCelularMouseClicked
+
+    private void txtTelefoneMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_txtTelefoneMouseClicked
+        // TODO add your handling code here:
+        txtTelefone.setCaretPosition(0);
+    }//GEN-LAST:event_txtTelefoneMouseClicked
+
+    private void txtCepMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_txtCepMouseClicked
+        // TODO add your handling code here:
+        txtCep.setCaretPosition(0);
+    }//GEN-LAST:event_txtCepMouseClicked
+
+    private void ChkExigirRgActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ChkExigirRgActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_ChkExigirRgActionPerformed
+
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+        // TODO add your handling code here:
+        ClientesDAO dao = new ClientesDAO();
+        List<Clientes> lista = dao.ListarPorCodigo();
+        JOptionPane.showMessageDialog(null, "clientes encontrados  botao " + lista.size()+ "clientes");
+        painel_guias.setSelectedIndex(1);
+        atualizarTabela(lista);
+        
+        
+        
+        
+    }//GEN-LAST:event_jButton1ActionPerformed
+
     
     public static void main(String args[]) {
         /* Set the Nimbus look and feel */
@@ -975,6 +1545,9 @@ if (txtNumero.getText().trim().isEmpty()) {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JCheckBox ChkExigirCpf;
+    private javax.swing.JCheckBox ChkExigirEmail;
+    private javax.swing.JCheckBox ChkExigirRg;
     private javax.swing.JPanel Paineltitulo;
     private javax.swing.JLabel TituloCadastro;
     private javax.swing.JButton btnEditar;
@@ -985,6 +1558,7 @@ if (txtNumero.getText().trim().isEmpty()) {
     private javax.swing.JButton btnSalvar;
     private javax.swing.JButton btnpesquisar1;
     private javax.swing.JComboBox<String> cbfEstado;
+    private javax.swing.JButton jButton1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel17;
@@ -998,7 +1572,7 @@ if (txtNumero.getText().trim().isEmpty()) {
     private javax.swing.JLabel jLabel25;
     private javax.swing.JLabel jLabel26;
     private javax.swing.JLabel jLabel27;
-    private javax.swing.JLabel jLabel28;
+    private javax.swing.JLabel jLabel29;
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel2;
